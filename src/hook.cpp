@@ -591,7 +591,7 @@ namespace hooks
 
 						if (!used_gems.empty())
 						{
-							logger::info("attempting to recharge {} for {}. current charge: {:.2f} / {:.2f}", object->GetName(), actor->GetName(), itemCharge, maxCharge);
+							logger::info("attempting to recharge {} for {}. current charge: {:.2f} / {:.2f}"sv, object->GetName(), actor->GetName(), itemCharge, maxCharge);
 
 							auto bonus = actor->HasPerk(RE::TESDataHandler::GetSingleton()->LookupForm<RE::BGSPerk>(0x58F7C, "Skyrim.esm")) ? 250.0f : 0.0f;
 
@@ -618,12 +618,12 @@ namespace hooks
 												u_gem.first->currentSoul = RE::SOUL_LEVEL::kNone;
 											}
 
-											logger::info("weapon: {} gem-used: {} contained-points: {}", object->GetName(), u_gem.first->GetName(), u_gem.second);
+											logger::info("weapon: {} gem-used: {} contained-points: {}"sv, object->GetName(), u_gem.first->GetName(), u_gem.second);
 										}
 									}
 
 									recharged = true;
-									logger::info("weapon: {} total recharged-points: {} final charge: {:.2f} / {:.2f}", object->GetName(), r_points, newCharge, maxCharge);
+									logger::info("weapon: {} total recharged-points: {} final charge: {:.2f} / {:.2f}"sv, object->GetName(), r_points, newCharge, maxCharge);
 								}
 							}
 						}

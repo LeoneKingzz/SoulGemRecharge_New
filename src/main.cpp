@@ -7,7 +7,7 @@ void MessageHandler(SKSE::MessagingInterface::Message *a_msg)
 	switch (a_msg->type)
 	{
 	case SKSE::MessagingInterface::kDataLoaded:
-        hooks::animEventHandler::Register(false, true);
+        // hooks::animEventHandler::Register(false, true);
         hooks::OnMeleeHitHook::install();
         // hooks::InputEventHandler::SinkEventHandlers();
         break;
@@ -28,26 +28,17 @@ void Init() {
     messaging->RegisterListener("SKSE", MessageHandler);
 }
 
-void Load() { hooks::OnMeleeHitHook::install_protected(); }
+void Load() { 
+    // hooks::OnMeleeHitHook::install_protected(); 
+}
 
 void onSKSEInit() {
-    const auto papyrus = SKSE::GetPapyrusInterface();
-    papyrus->Register(hooks::OnMeleeHitHook::BindPapyrusFunctions);
+    // const auto papyrus = SKSE::GetPapyrusInterface();
+    // papyrus->Register(hooks::OnMeleeHitHook::BindPapyrusFunctions);
 }
 
 void PreLoad() {
-    // hooks::CastingHandler::Register();
-    // thanks to KoeniglichePM
-    if (hooks::SpellEquipManager::registery != nullptr) {
-        // if the thread is there, then destroy and delete it
-        // if it is joinable and not running it has already finished, but needs to be joined before
-        // it can be destroyed savely
-        hooks::SpellEquipManager::registery->~thread();
-        delete hooks::SpellEquipManager::registery;
-        hooks::SpellEquipManager::registery = nullptr;
-    }
-    hooks::SpellEquipManager::registery = new std::thread(hooks::SpellEquipManager::Register);
-    hooks::SpellEquipManager::registery->detach();
+    
 }
 
 void InitializeLog()

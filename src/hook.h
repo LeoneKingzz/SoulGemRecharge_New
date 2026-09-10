@@ -1,16 +1,3 @@
-#include "PrecisionAPI.h"
-#include "SKSE/Trampoline.h"
-#include <SimpleIni.h>
-#include <iterator>
-#include <mutex>
-#include <shared_mutex>
-#include <sstream>
-#include <string>
-#include <unordered_set>
-#include <vector>
-#include <thread>
-#include <MinHook.h>
-#include "ClibUtil/editorID.hpp"
 #pragma warning(disable: 4100)
 #pragma warning(disable : 4189)
 //using std::string;
@@ -232,7 +219,6 @@ namespace hooks
 			REL::Relocation<func_t> func{RELOCATION_ID(33630, 34408)};
 			return func(self, a_refund);
 		};
-		static bool PredictAimProjectile(RE::NiPoint3 a_projectilePos, RE::NiPoint3 a_targetPosition, RE::NiPoint3 a_targetVelocity, float a_gravity, RE::NiPoint3 &a_projectileVelocity);
 
 		static inline bool ApproximatelyEqual(float A, float B)
 		{

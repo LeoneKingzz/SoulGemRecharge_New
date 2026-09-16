@@ -7,8 +7,6 @@ static float& g_deltaTime = (*(float*)RELOCATION_ID(523660, 410199).address());
 namespace hooks
 {
 	// static float& g_deltaTime = (*(float*)RELOCATION_ID(523660, 410199).address());
-	using uniqueLocker = std::unique_lock<std::shared_mutex>;
-	using sharedLocker = std::shared_lock<std::shared_mutex>;
 	using VM = RE::BSScript::Internal::VirtualMachine;
 	using StackID = RE::VMStackID;
 #define STATIC_ARGS [[maybe_unused]] VM *a_vm, [[maybe_unused]] StackID a_stackID, RE::StaticFunctionTag *

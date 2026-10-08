@@ -246,7 +246,7 @@ namespace hooks
 		{
 			actor->RefreshEquippedActorValueCharge(object, extra, wornLeft);
 			
-			if (const auto &Charge = extra->GetByType<RE::ExtraCharge>(); Charge)
+			if (auto Charge = extra->GetByType<RE::ExtraCharge>(); Charge)
 			{
 				const auto itemCharge = Charge->charge;
 

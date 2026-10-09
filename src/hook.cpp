@@ -248,7 +248,7 @@ namespace hooks
 			{
 				RE::ActorValue actorValue = wornLeft ? RE::ActorValue::kLeftItemCharge : RE::ActorValue::kRightItemCharge;
 
-				if (const auto &Charge = extra->GetByType<RE::ExtraCharge>(); Charge)
+				if (auto Charge = extra->GetByType<RE::ExtraCharge>(); Charge)
 				{
 					const auto itemCharge = Charge->charge;
 
@@ -294,7 +294,7 @@ namespace hooks
 
 								actor->AsActorValueOwner()->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, actorValue, r_points);
 
-								const auto newCharge = Charge->charge;
+								const auto newCharge = actor->AsActorValueOwner()->GetActorValue(actorValue);
 
 								if (newCharge > itemCharge)
 								{

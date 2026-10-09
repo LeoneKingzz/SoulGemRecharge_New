@@ -294,7 +294,7 @@ namespace hooks
 
 								actor->AsActorValueOwner()->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, actorValue, r_points);
 
-								const auto newCharge = actor->AsActorValueOwner()->GetActorValue(actorValue);
+								const auto newCharge = Charge->charge;
 
 								if (newCharge > itemCharge)
 								{

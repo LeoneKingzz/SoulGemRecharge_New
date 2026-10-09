@@ -311,7 +311,7 @@ namespace hooks
 
 								actor->AsActorValueOwner()->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, actorValue, r_points);
 
-								const auto newCharge = Charge->charge;
+								const auto newCharge = actor->AsActorValueOwner()->GetActorValue(actorValue);
 
 								recharged = true;
 								logger::info("weapon: {} total recharged-points: {} final charge: {:.2f} / {:.2f}"sv, object->GetName(), r_points, newCharge, maxCharge);

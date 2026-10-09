@@ -267,7 +267,7 @@ namespace hooks
 								if (gem.first)
 								{
 									const auto soulcharge = GetCharges(gem.second);
-									if ((soulcharge > initial_diff) && ((soulcharge - initial_diff) / soulcharge) > 0.1)
+									if (soulcharge > initial_diff)
 									{
 										continue;
 									}

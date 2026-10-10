@@ -296,6 +296,8 @@ namespace hooks
 
 							const auto newCharge = actor->AsActorValueOwner()->GetActorValue(actorValue);
 
+							actor->RefreshEquippedActorValueCharge(object, extra, wornLeft);
+
 							if (newCharge > itemCharge)
 							{
 								if ((newCharge - itemCharge) >= r_points)

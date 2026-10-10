@@ -241,78 +241,75 @@ namespace hooks
 
 		if (maxCharge > 0.0f)
 		{
-			if (auto Charge = extra->GetByType<RE::ExtraCharge>(); Charge)
+			const auto itemCharge = extra->GetByType<RE::ExtraCharge>()->charge;
+
+			if (itemCharge < maxCharge)
 			{
-				auto itemCharge = Charge->charge;
+				const auto SoulGemList = GetSoulgemList(actor);
 
-				if (itemCharge < maxCharge)
+				if (!SoulGemList.empty())
 				{
-					const auto SoulGemList = GetSoulgemList(actor);
+					const auto initial_diff = maxCharge - itemCharge;
+					std::vector<std::pair<RE::TESSoulGem *, float>> used_gems;
+					auto accumCharge = 0.0f;
 
-					if (!SoulGemList.empty())
+					for (const auto &gem : SoulGemList)
 					{
-						const auto initial_diff = maxCharge - itemCharge;
-						std::vector<std::pair<RE::TESSoulGem *, float>> used_gems;
-						auto accumCharge = 0.0f;
-
-						for (const auto &gem : SoulGemList)
+						if (gem.first)
 						{
-							if (gem.first)
+							const auto soulcharge = GetCharges(gem.second);
+							if (soulcharge > initial_diff)
 							{
-								const auto soulcharge = GetCharges(gem.second);
-								if ((soulcharge > initial_diff) && ((soulcharge - initial_diff) / soulcharge) > 0.1)
-								{
-									continue;
-								}
-								else
-								{
-									accumCharge += soulcharge;
-									used_gems.emplace_back(std::make_pair(gem.first, soulcharge));
-								}
+								continue;
 							}
-
-							if (accumCharge >= initial_diff)
+							else
 							{
-								break;
+								accumCharge += soulcharge;
+								used_gems.emplace_back(std::make_pair(gem.first, soulcharge));
 							}
 						}
 
-						if (!used_gems.empty())
+						if (accumCharge >= initial_diff)
 						{
-							logger::info("attempting to recharge {} for {}. current charge: {:.2f} / {:.2f}"sv, object->GetName(), actor->GetName(), itemCharge, maxCharge);
+							break;
+						}
+					}
 
-							auto bonus = actor->HasPerk(RE::TESDataHandler::GetSingleton()->LookupForm<RE::BGSPerk>(0x58F7C, "Skyrim.esm")) ? 250.0f : 0.0f;
+					if (!used_gems.empty())
+					{
+						logger::info("attempting to recharge {} for {}. current charge: {:.2f} / {:.2f}"sv, object->GetName(), actor->GetName(), itemCharge, maxCharge);
 
-							auto r_points = accumCharge + bonus;
+						auto bonus = actor->HasPerk(RE::TESDataHandler::GetSingleton()->LookupForm<RE::BGSPerk>(0x58F7C, "Skyrim.esm")) ? 250.0f : 0.0f;
 
-							Charge->charge += r_points;
+						auto r_points = accumCharge + bonus;
 
-							auto newCharge = Charge->charge;
+						extra->GetByType<RE::ExtraCharge>()->charge += r_points;
 
-							if (newCharge > itemCharge)
+						const auto newCharge = extra->GetByType<RE::ExtraCharge>()->charge;
+
+						if (newCharge > itemCharge)
+						{
+							if ((newCharge - itemCharge) >= r_points)
 							{
-								if ((newCharge - itemCharge) >= r_points)
+								for (const auto &u_gem : used_gems)
 								{
-									for (const auto &u_gem : used_gems)
+									if (u_gem.first)
 									{
-										if (u_gem.first)
+										if (!u_gem.first->HasKeywordString("ReusableSoulGem"))
 										{
-											if (!u_gem.first->HasKeywordString("ReusableSoulGem"))
-											{
-												actor->RemoveItem(u_gem.first, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
-											}
-											else
-											{
-												u_gem.first->currentSoul = RE::SOUL_LEVEL::kNone;
-											}
-
-											logger::info("weapon: {} gem-used: {} contained-points: {}"sv, object->GetName(), u_gem.first->GetName(), u_gem.second);
+											actor->RemoveItem(u_gem.first, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
 										}
-									}
+										else
+										{
+											u_gem.first->currentSoul = RE::SOUL_LEVEL::kNone;
+										}
 
-									recharged = true;
-									logger::info("weapon: {} total recharged-points: {} final charge: {:.2f} / {:.2f}"sv, object->GetName(), r_points, newCharge, maxCharge);
+										logger::info("weapon: {} gem-used: {} contained-points: {}"sv, object->GetName(), u_gem.first->GetName(), u_gem.second);
+									}
 								}
+
+								recharged = true;
+								logger::info("weapon: {} total recharged-points: {} final charge: {:.2f} / {:.2f}"sv, object->GetName(), r_points, newCharge, maxCharge);
 							}
 						}
 					}
@@ -575,6 +572,8 @@ namespace hooks
 
 
 }
+
+// (soulcharge > initial_diff) && ((soulcharge - initial_diff) / soulcharge) > 0.1
 
 // if (wornLeft || wornRight)
 // {

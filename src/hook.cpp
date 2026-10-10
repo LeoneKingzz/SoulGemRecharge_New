@@ -244,7 +244,7 @@ namespace hooks
 
 		if (maxCharge > 0.0f)
 		{
-			// actor->RefreshEquippedActorValueCharge(object, extra, wornLeft);
+			actor->RefreshEquippedActorValueCharge(object, extra, wornLeft);
 
 			if (wornLeft || wornRight)
 			{

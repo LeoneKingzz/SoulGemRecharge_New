@@ -241,9 +241,9 @@ namespace hooks
 
 		if (maxCharge > 0.0f)
 		{
-			if (const auto &Charge = extra->GetByType<RE::ExtraCharge>(); Charge)
+			if (auto Charge = extra->GetByType<RE::ExtraCharge>(); Charge)
 			{
-				const auto itemCharge = Charge->charge;
+				auto itemCharge = Charge->charge;
 
 				if (itemCharge < maxCharge)
 				{
@@ -281,13 +281,13 @@ namespace hooks
 						{
 							logger::info("attempting to recharge {} for {}. current charge: {:.2f} / {:.2f}"sv, object->GetName(), actor->GetName(), itemCharge, maxCharge);
 
-							const auto bonus = actor->HasPerk(RE::TESDataHandler::GetSingleton()->LookupForm<RE::BGSPerk>(0x58F7C, "Skyrim.esm")) ? 250.0f : 0.0f;
+							auto bonus = actor->HasPerk(RE::TESDataHandler::GetSingleton()->LookupForm<RE::BGSPerk>(0x58F7C, "Skyrim.esm")) ? 250.0f : 0.0f;
 
-							const auto r_points = accumCharge + bonus;
+							auto r_points = accumCharge + bonus;
 
-							Charge->charge = itemCharge + r_points;
+							Charge->charge += r_points;
 
-							const auto newCharge = Charge->charge;
+							auto newCharge = Charge->charge;
 
 							if (newCharge > itemCharge)
 							{

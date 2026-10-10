@@ -224,11 +224,16 @@ namespace hooks
 		}
 	};
 
-	bool OnMeleeHitHook::RechargeWeaponfunc(RE::Actor *actor, RE::TESBoundObject *object, RE::ExtraDataList *extra)
+	bool OnMeleeHitHook::RechargeWeaponfunc(RE::Actor* &actor, RE::TESBoundObject* &object, RE::ExtraDataList* &extra)
 	{
 		bool recharged = false;
 
 		float maxCharge = 0.0f;
+
+		bool wornLeft = extra->HasType(RE::ExtraDataType::kWornLeft);
+		bool wornRight = !wornLeft && extra->HasType(RE::ExtraDataType::kWorn);
+
+		RE::ActorValue actorValue = wornLeft ? RE::ActorValue::kLeftItemCharge : RE::ActorValue::kRightItemCharge;
 
 		if (const auto ench = object->As<RE::TESEnchantableForm>(); ench && ench->formEnchanting)
 		{
@@ -283,7 +288,16 @@ namespace hooks
 
 						auto r_points = accumCharge + bonus;
 
-						const auto newCharge = extra->GetByType<RE::ExtraCharge>() ? extra->GetByType<RE::ExtraCharge>()->charge += r_points : -512.0f;
+						auto newCharge = -512.0f;
+
+						if(wornLeft || wornRight){
+							actor->AsActorValueOwner()->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, actorValue, r_points);
+							newCharge = extra->GetByType<RE::ExtraCharge>() ? extra->GetByType<RE::ExtraCharge>()->charge : actor->AsActorValueOwner()->GetActorValue(actorValue);
+						}else{
+							newCharge = extra->GetByType<RE::ExtraCharge>() ? extra->GetByType<RE::ExtraCharge>()->charge += r_points : -512.0f;
+						}
+
+						
 
 						if (newCharge > 0.0f && newCharge > itemCharge)
 						{
@@ -409,7 +423,7 @@ namespace hooks
 			{
 				if (entry->extraLists)
 				{
-					for (const auto &j : *entry->extraLists)
+					for (auto &j : *entry->extraLists)
 					{
 						if (j && (j->HasType(RE::ExtraDataType::kShouldWear) || entry->IsWorn()))
 						{

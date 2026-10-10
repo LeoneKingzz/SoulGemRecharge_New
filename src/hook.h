@@ -132,7 +132,7 @@ namespace hooks
 		std::pair<RE::TESSoulGem *, float> GetSoulgem(RE::Actor *a_actor, float initial_diff);
 		std::vector<std::pair<RE::TESSoulGem *, RE::SOUL_LEVEL>> GetSoulgemList(RE::Actor *a_actor);
 		float GetCharges(RE::SOUL_LEVEL a_soul);
-		bool RechargeWeaponfunc(RE::Actor *actor, RE::TESBoundObject *object, RE::ExtraDataList *extra);
+		bool RechargeWeaponfunc(RE::Actor* &actor, RE::TESBoundObject* &object, RE::ExtraDataList* &extra);
 
 		void Update(RE::Actor* a_actor, float a_delta);
 		

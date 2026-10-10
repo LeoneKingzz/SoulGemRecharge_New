@@ -241,9 +241,9 @@ namespace hooks
 
 		if (maxCharge > 0.0f)
 		{
-			const auto itemCharge = extra->GetByType<RE::ExtraCharge>()->charge;
+			const auto itemCharge = extra->GetByType<RE::ExtraCharge>()? extra->GetByType<RE::ExtraCharge>()->charge: -256.0f;
 
-			if (itemCharge < maxCharge)
+			if (itemCharge != -256.0f && itemCharge < maxCharge)
 			{
 				const auto SoulGemList = GetSoulgemList(actor);
 
@@ -283,11 +283,9 @@ namespace hooks
 
 						auto r_points = accumCharge + bonus;
 
-						extra->GetByType<RE::ExtraCharge>()->charge += r_points;
+						const auto newCharge = extra->GetByType<RE::ExtraCharge>() ? extra->GetByType<RE::ExtraCharge>()->charge += r_points : -512.0f;
 
-						const auto newCharge = extra->GetByType<RE::ExtraCharge>()->charge;
-
-						if (newCharge > itemCharge)
+						if (newCharge > 0.0f && newCharge > itemCharge)
 						{
 							if ((newCharge - itemCharge) >= r_points)
 							{

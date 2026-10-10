@@ -292,29 +292,35 @@ namespace hooks
 
 								const auto r_points = accumCharge + bonus;
 
-								for (const auto &u_gem : used_gems)
-								{
-									if (u_gem.first)
-									{
-										if (!u_gem.first->HasKeywordString("ReusableSoulGem"))
-										{
-											actor->RemoveItem(u_gem.first, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
-										}
-										else
-										{
-											u_gem.first->currentSoul = RE::SOUL_LEVEL::kNone;
-										}
-
-										logger::info("weapon: {} gem-used: {} contained-points: {}"sv, object->GetName(), u_gem.first->GetName(), u_gem.second);
-									}
-								}
-
 								actor->AsActorValueOwner()->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, actorValue, r_points);
 
 								const auto newCharge = Charge->charge;
 
-								recharged = true;
-								logger::info("weapon: {} total recharged-points: {} final charge: {:.2f} / {:.2f}"sv, object->GetName(), r_points, newCharge, maxCharge);
+								if (newCharge > itemCharge)
+								{
+									if ((newCharge - itemCharge) >= r_points)
+									{
+										for (const auto &u_gem : used_gems)
+										{
+											if (u_gem.first)
+											{
+												if (!u_gem.first->HasKeywordString("ReusableSoulGem"))
+												{
+													actor->RemoveItem(u_gem.first, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+												}
+												else
+												{
+													u_gem.first->currentSoul = RE::SOUL_LEVEL::kNone;
+												}
+
+												logger::info("weapon: {} gem-used: {} contained-points: {}"sv, object->GetName(), u_gem.first->GetName(), u_gem.second);
+											}
+										}
+
+										recharged = true;
+										logger::info("weapon: {} total recharged-points: {} final charge: {:.2f} / {:.2f}"sv, object->GetName(), r_points, newCharge, maxCharge);
+									}
+								}
 							}
 						}
 					}

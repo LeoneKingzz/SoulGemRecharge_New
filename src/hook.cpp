@@ -269,7 +269,7 @@ namespace hooks
 							}
 						}
 
-						if (accumCharge >= initial_diff)
+						if (accumCharge > 0.0f && accumCharge >= initial_diff)
 						{
 							break;
 						}

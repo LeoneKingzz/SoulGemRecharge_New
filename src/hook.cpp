@@ -230,9 +230,6 @@ namespace hooks
 
 		float maxCharge = 0.0f;
 
-		bool wornLeft = extra->HasType(RE::ExtraDataType::kWornLeft);
-		bool wornRight = !wornLeft && extra->HasType(RE::ExtraDataType::kWorn);
-
 		if (const auto ench = object->As<RE::TESEnchantableForm>(); ench && ench->formEnchanting)
 		{
 			maxCharge = (float)ench->amountofEnchantment;
@@ -244,8 +241,6 @@ namespace hooks
 
 		if (maxCharge > 0.0f)
 		{
-			actor->RefreshEquippedActorValueCharge(object, extra, wornLeft);
-			
 			if (const auto &Charge = extra->GetByType<RE::ExtraCharge>(); Charge)
 			{
 				const auto itemCharge = Charge->charge;
@@ -293,8 +288,6 @@ namespace hooks
 							Charge->charge = itemCharge + r_points;
 
 							const auto newCharge = Charge->charge;
-
-							actor->RefreshEquippedActorValueCharge(object, extra, wornLeft);
 
 							if (newCharge > itemCharge)
 							{
@@ -423,7 +416,7 @@ namespace hooks
 				{
 					for (const auto &j : *entry->extraLists)
 					{
-						if (j && entry->IsWorn())
+						if (j && (j->HasType(RE::ExtraDataType::kShouldWear) || entry->IsWorn()))
 						{
 							if (GetSingleton()->RechargeWeaponfunc(a_actor, entry->object, j))
 							{

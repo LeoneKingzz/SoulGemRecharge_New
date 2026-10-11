@@ -403,9 +403,11 @@ namespace hooks
 
 	void OnMeleeHitHook::Scan_Inv(RE::Actor *a_actor)
 	{
-		const auto inv = a_actor->GetInventory();
+		auto inv = a_actor->GetInventory();
 
-		for (const auto &[item, data] : inv)
+		bool recharged = false;
+
+		for (auto &[item, data] : inv)
 		{
 			const auto &[count, entry] = data;
 
@@ -419,11 +421,17 @@ namespace hooks
 						{
 							if (GetSingleton()->RechargeWeaponfunc(a_actor, entry->object, j))
 							{
+								recharged = true;
 								break;
 							}
 						}
 					}
 				}
+			}
+
+			if(recharged)
+			{
+				break;
 			}
 		}
 	}

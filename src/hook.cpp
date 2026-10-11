@@ -224,7 +224,7 @@ namespace hooks
 		}
 	};
 
-	bool OnMeleeHitHook::RechargeWeaponfunc(RE::Actor *actor, RE::TESBoundObject *object, RE::ExtraDataList *extra)
+	bool OnMeleeHitHook::RechargeWeaponfunc(RE::Actor *actor, RE::TESBoundObject* &object, RE::ExtraDataList* &extra)
 	{
 		bool recharged = false;
 
@@ -422,7 +422,7 @@ namespace hooks
 			{
 				if (entry->extraLists)
 				{
-					for (const auto &j : *entry->extraLists)
+					for (auto &j : *entry->extraLists)
 					{
 						if (j && (j->HasType(RE::ExtraDataType::kShouldWear) || entry->IsWorn()))
 						{

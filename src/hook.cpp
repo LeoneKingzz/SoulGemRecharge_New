@@ -285,7 +285,15 @@ namespace hooks
 
 							auto r_points = accumCharge + bonus;
 
+							bool wornLeft = extra->HasType(RE::ExtraDataType::kWornLeft);
+							bool wornRight = !wornLeft && extra->HasType(RE::ExtraDataType::kWorn);
+							RE::ActorValue actorValue = wornLeft ? RE::ActorValue::kLeftItemCharge : RE::ActorValue::kRightItemCharge;
+
 							Charge->charge += r_points;
+
+							if(wornLeft || wornRight){
+								actor->AsActorValueOwner()->SetActorValue(actorValue, Charge->charge);
+							}
 
 							auto newCharge = Charge->charge;
 

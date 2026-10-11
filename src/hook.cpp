@@ -292,7 +292,7 @@ namespace hooks
 							Charge->charge += r_points;
 
 							if(wornLeft || wornRight){
-								actor->AsActorValueOwner()->SetActorValue(actorValue, Charge->charge);
+								actor->AsActorValueOwner()->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, actorValue, r_points);
 							}
 
 							auto newCharge = Charge->charge;

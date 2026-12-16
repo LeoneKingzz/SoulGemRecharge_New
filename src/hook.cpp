@@ -39,6 +39,11 @@ namespace hooks
 		return result;
 	}
 
+	bool isinValidState(RE::Actor *a_actor)
+	{
+		return a_actor->GetParentCell() && a_actor->GetParentCell()->cellState && a_actor->GetParentCell()->cellState == RE::TESObjectCELL::CellState::kAttached && a_actor->GetCharController();
+	}
+
 
 	class OurEventSink :
 		public RE::BSTEventSink<RE::TESSwitchRaceCompleteEvent>,
@@ -110,13 +115,16 @@ namespace hooks
 				return RE::BSEventNotifyControl::kContinue;
 			}
 
-			if (!OnMeleeHitHook::GetBoolVariable(a_actor, "bNSGR_IsRecharging"))
+			if (isinValidState(a_actor))
 			{
-				a_actor->SetGraphVariableBool("bNSGR_IsRecharging", true);
+				if (!OnMeleeHitHook::GetBoolVariable(a_actor, "bNSGR_IsRecharging"))
+				{
+					a_actor->SetGraphVariableBool("bNSGR_IsRecharging", true);
 
-				OnMeleeHitHook::GetSingleton()->Scan_Inv(a_actor);
+					OnMeleeHitHook::GetSingleton()->Scan_Inv(a_actor);
 
-				a_actor->SetGraphVariableBool("bNSGR_IsRecharging", false);
+					a_actor->SetGraphVariableBool("bNSGR_IsRecharging", false);
+				}
 			}
 
 			return RE::BSEventNotifyControl::kContinue;
@@ -160,13 +168,16 @@ namespace hooks
 			case RE::ACTOR_COMBAT_STATE::kSearching:
 			case RE::ACTOR_COMBAT_STATE::kNone:
 
-				if (!OnMeleeHitHook::GetBoolVariable(a_actor, "bNSGR_IsRecharging"))
+				if (isinValidState(a_actor))
 				{
-					a_actor->SetGraphVariableBool("bNSGR_IsRecharging", true);
+					if (!OnMeleeHitHook::GetBoolVariable(a_actor, "bNSGR_IsRecharging"))
+					{
+						a_actor->SetGraphVariableBool("bNSGR_IsRecharging", true);
 
-					OnMeleeHitHook::GetSingleton()->Scan_Inv(a_actor);
+						OnMeleeHitHook::GetSingleton()->Scan_Inv(a_actor);
 
-					a_actor->SetGraphVariableBool("bNSGR_IsRecharging", false);
+						a_actor->SetGraphVariableBool("bNSGR_IsRecharging", false);
+					}
 				}
 				break;
 
@@ -406,23 +417,26 @@ namespace hooks
 
 	void OnMeleeHitHook::Scan_Inv(RE::Actor *a_actor)
 	{
-		const auto inv = a_actor->GetInventory();
-
-		for (const auto &[item, data] : inv)
+		if (OnMeleeHitHook::GetBoolVariable(a_actor, "bNSGR_IsRecharging"))
 		{
-			const auto &[count, entry] = data;
+			const auto inv = a_actor->GetInventory();
 
-			if (count > 0 && entry->object && entry->object->formType && entry->object->formType == RE::FormType::Weapon)
+			for (const auto &[item, data] : inv)
 			{
-				if (entry->extraLists)
+				const auto &[count, entry] = data;
+
+				if (count > 0 && entry->object && entry->object->formType && entry->object->formType == RE::FormType::Weapon)
 				{
-					for (auto &j : *entry->extraLists)
+					if (entry->extraLists)
 					{
-						if (j && entry->IsWorn())
+						for (auto &j : *entry->extraLists)
 						{
-							if (GetSingleton()->RechargeWeaponfunc(a_actor, entry->object, j))
+							if (j && entry->IsWorn())
 							{
-								break;
+								if (GetSingleton()->RechargeWeaponfunc(a_actor, entry->object, j))
+								{
+									break;
+								}
 							}
 						}
 					}

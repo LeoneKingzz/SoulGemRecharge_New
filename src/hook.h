@@ -33,6 +33,7 @@ namespace hooks
 
 	bool IsInDialogueWithPlayer(const RE::Actor *a_actor, float a_comparison_value);
 
+	bool isinValidState(RE::Actor *a_actor);
 
 	template <class T>
 	void copyComponent(RE::TESForm *from, RE::TESForm *to)

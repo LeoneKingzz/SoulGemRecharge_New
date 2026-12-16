@@ -129,6 +129,7 @@ namespace hooks
 		static bool BindPapyrusFunctions(VM* vm);
 
 		void Scan_Inv(RE::Actor *a_actor);
+		void reset_reusable_gem(RE::Actor *a_actor, RE::TESSoulGem* &a_gem);
 		std::pair<RE::TESSoulGem *, float> GetSoulgem(RE::Actor *a_actor, float initial_diff);
 		std::vector<std::pair<RE::TESSoulGem *, RE::SOUL_LEVEL>> GetSoulgemList(RE::Actor *a_actor);
 		float GetCharges(RE::SOUL_LEVEL a_soul);

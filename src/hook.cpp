@@ -296,7 +296,7 @@ namespace hooks
 
 								const auto newCharge = Charge->charge;
 
-								for (const auto &u_gem : used_gems)
+								for (auto &u_gem : used_gems)
 								{
 									if (u_gem.first)
 									{
@@ -306,7 +306,7 @@ namespace hooks
 										}
 										else
 										{
-											u_gem.first->currentSoul = RE::SOUL_LEVEL::kNone;
+											reset_reusable_gem(actor, u_gem.first);
 										}
 
 										logger::info("weapon: {} gem-used: {} contained-points: {}"sv, object->GetName(), u_gem.first->GetName(), u_gem.second);
@@ -430,7 +430,33 @@ namespace hooks
 			}
 		}
 	}
-	
+
+	void OnMeleeHitHook::reset_reusable_gem(RE::Actor *a_actor, RE::TESSoulGem* &a_gem)
+	{
+		auto inv = a_actor->GetInventory();
+		bool found = false;
+		for (auto &[item, data] : inv)
+		{
+			const auto &[count, entry] = data;
+			if (count > 0 && entry->object && entry->object->Is(RE::FormType::SoulGem) && entry->object == a_gem)
+			{
+				for (auto list : *entry->extraLists)
+				{
+					if (auto xSoul = list->GetByType<RE::ExtraSoul>(); xSoul && xSoul->soul)
+					{
+						xSoul->soul = RE::SOUL_LEVEL::kNone;
+						found = true;
+						break;
+					}
+				}
+
+				if(found)
+				{
+					break;
+				}
+			}
+		}
+	}
 
 	RE::BSEventNotifyControl animEventHandler::HookedProcessEvent(RE::BSAnimationGraphEvent& a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent>* src)
 	{

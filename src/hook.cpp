@@ -412,13 +412,13 @@ namespace hooks
 		{
 			const auto &[count, entry] = data;
 
-			if (count > 0 && entry->object && entry->object->formType && entry->object->formType == RE::FormType::Weapon && entry->IsEnchanted())
+			if (count > 0 && entry->object && entry->object->formType && entry->object->formType == RE::FormType::Weapon)
 			{
 				if (entry->extraLists)
 				{
 					for (auto &j : *entry->extraLists)
 					{
-						if (j && (j->HasType(RE::ExtraDataType::kShouldWear) || entry->IsWorn()))
+						if (j && entry->IsWorn())
 						{
 							if (GetSingleton()->RechargeWeaponfunc(a_actor, entry->object, j))
 							{
@@ -442,7 +442,7 @@ namespace hooks
 			{
 				for (auto list : *entry->extraLists)
 				{
-					if (auto xSoul = list->GetByType<RE::ExtraSoul>(); xSoul && xSoul->soul)
+					if (const auto &xSoul = list->GetByType<RE::ExtraSoul>(); xSoul && xSoul->soul)
 					{
 						xSoul->soul = RE::SOUL_LEVEL::kNone;
 						found = true;
